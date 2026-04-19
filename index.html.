@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاسب الجيب الذكي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+        body { font-family: 'Cairo', sans-serif; background: #f0f2f5; }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="max-w-md mx-auto min-h-screen p-4">
+        <div class="bg-white shadow-xl rounded-3xl p-6 mt-4 mb-6 border border-white">
+            <h1 class="text-center text-xl font-bold text-gray-500 mb-2">إجمالي الرصيد</h1>
+            <div class="text-center">
+                <span class="text-4xl font-black text-blue-600" id="totalBalance">0</span>
+                <span class="text-lg font-bold text-blue-400 mr-1">شيكل</span>
+            </div>
+        </div>
+        <div class="bg-white shadow-lg rounded-3xl p-6 mb-6">
+            <input id="desc" type="text" placeholder="وصف العملية" class="w-full p-3 rounded-xl bg-gray-100 mb-3 outline-none focus:ring-2 focus:ring-blue-500">
+            <input id="amount" type="number" placeholder="المبلغ" class="w-full p-3 rounded-xl bg-gray-100 mb-4 outline-none text-lg font-bold">
+            <div class="flex gap-3">
+                <button onclick="process('in')" class="flex-1 bg-green-500 text-white py-4 rounded-2xl font-bold active:scale-95 transition-all">دخل +</button>
+                <button onclick="process('out')" class="flex-1 bg-red-500 text-white py-4 rounded-2xl font-bold active:scale-95 transition-all">صرف -</button>
+            </div>
+        </div>
+        <div class="bg-white shadow-lg rounded-t-3xl p-6 flex-1">
+            <h3 class="font-black text-gray-700 mb-4 border-b pb-2 text-right">آخر التحركات</h3>
+            <ul id="history" class="space-y-3"></ul>
+        </div>
+    </div>
+    <script>
+        let balance = parseFloat(localStorage.getItem('myBalance')) || 0;
+        let logs = JSON.parse(localStorage.getItem('myLogs')) || [];
+        function updateUI() {
+            document.getElementById('totalBalance').innerText = balance.toLocaleString();
+            const list = document.getElementById('history');
+            list.innerHTML = '';
+            logs.forEach(item => {
+                const li = document.createElement('li');
+                li.className = `flex justify-between p-4 rounded-2xl ${item.type === 'in' ? 'bg-green-50 border-r-4 border-green-500' : 'bg-red-50 border-r-4 border-red-500'}`;
+                li.innerHTML = `<div class="font-bold text-gray-700">${item.title}</div><div class="font-black ${item.type === 'in' ? 'text-green-600' : 'text-red-600'}">${item.type === 'in' ? '+' : '-'}${item.val}</div>`;
+                list.appendChild(li);
+            });
+            localStorage.setItem('myBalance', balance);
+            localStorage.setItem('myLogs', JSON.stringify(logs));
+        }
+        function process(type) {
+            const desc = document.getElementById('desc').value || 'عملية عامة';
+            const val = parseFloat(document.getElementById('amount').value);
+            if(!val) return;
+            if(type === 'in') balance += val; else balance -= val;
+            logs.unshift({title: desc, val: val, type: type});
+            document.getElementById('desc').value = '';
+            document.getElementById('amount').value = '';
+            updateUI();
+        }
+        updateUI();
+    </script>
+</body>
+</html>
